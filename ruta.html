@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruta de SQL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: una columna de bloques apilados, cada uno con su fila de ejercicios.
+   La barra de avance queda fija arriba. */
+:root{
+  --papel:#f4f6f5;
+  --tarjeta:#ffffff;
+  --tinta:#17201f;
+  --tinta-suave:#5d6b69;
+  --linea:#d8dedc;
+  --acento:#0d6e62;
+  --acento-flojo:#d7e9e6;
+  --listo:#1a7f54;
+  --espera:#9a6a12;
+  --display:"Instrument Serif",Georgia,serif;
+  --cuerpo:"Source Sans 3",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --papel:#0f1413;
+    --tarjeta:#171e1d;
+    --tinta:#e8edec;
+    --tinta-suave:#95a3a0;
+    --linea:#2a3433;
+    --acento:#4fb3a3;
+    --acento-flojo:#1d3330;
+    --listo:#51b784;
+    --espera:#c79a3f;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --papel:#0f1413;
+  --tarjeta:#171e1d;
+  --tinta:#e8edec;
+  --tinta-suave:#95a3a0;
+  --linea:#2a3433;
+  --acento:#4fb3a3;
+  --acento-flojo:#1d3330;
+  --listo:#51b784;
+  --espera:#c79a3f;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--papel);color:var(--tinta);
+  font-family:var(--cuerpo);font-size:16px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.envoltura{max-width:62rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+
+/* ---- cabecera ---- */
+header{display:flex;flex-wrap:wrap;gap:1.5rem;align-items:flex-end;
+  justify-content:space-between;padding-bottom:1.25rem;
+  border-bottom:1px solid var(--linea)}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(2.1rem,5vw,3rem);
+  line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1 em{font-style:italic;color:var(--acento)}
+.subtitulo{margin:.4rem 0 0;color:var(--tinta-suave);max-width:40ch}
+.marcador{text-align:right;min-width:11rem}
+.marcador .cifra{font-family:var(--mono);font-size:2.4rem;font-weight:700;
+  line-height:1;font-variant-numeric:tabular-nums;display:block}
+.marcador .de{color:var(--tinta-suave);font-size:.85rem;text-transform:uppercase;
+  letter-spacing:.08em}
+.barra{height:8px;background:var(--linea);border-radius:99px;overflow:hidden;
+  margin-top:.65rem;width:11rem;margin-left:auto}
+.barra span{display:block;height:100%;width:0;background:var(--acento);
+  border-radius:99px;transition:width .25s ease}
+
+/* ---- reglas del juego ---- */
+.regla{display:flex;gap:.9rem;align-items:flex-start;margin:1.5rem 0 0;
+  padding:.9rem 1.1rem;background:var(--acento-flojo);
+  border-left:3px solid var(--acento);border-radius:0 6px 6px 0}
+.regla p{margin:0;font-size:.95rem}
+.regla strong{font-weight:700}
+
+/* ---- bloques ---- */
+.bloques{display:flex;flex-direction:column;gap:1rem;margin-top:1.75rem}
+.bloque{background:var(--tarjeta);border:1px solid var(--linea);border-radius:10px;
+  padding:1.2rem 1.35rem;display:grid;gap:.85rem}
+.bloque.terminado{border-color:var(--listo)}
+.fila-titulo{display:flex;gap:.9rem;align-items:baseline;flex-wrap:wrap}
+.numero{font-family:var(--mono);font-size:.8rem;font-weight:700;color:var(--acento);
+  border:1px solid var(--acento);border-radius:4px;padding:.1rem .4rem;
+  flex:0 0 auto;letter-spacing:.04em}
+h2{font-family:var(--display);font-weight:400;font-size:1.5rem;margin:0;
+  line-height:1.15;flex:1 1 auto;min-width:0}
+.sello{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;font-weight:700;
+  padding:.18rem .5rem;border-radius:99px;flex:0 0 auto}
+.sello.hecho{background:var(--listo);color:var(--papel)}
+.sello.ahora{background:var(--acento);color:var(--papel)}
+.sello.luego{background:transparent;color:var(--espera);border:1px solid var(--espera)}
+.que{margin:0;color:var(--tinta-suave);font-size:.95rem;max-width:68ch}
+.que code{font-family:var(--mono);font-size:.86em;color:var(--tinta);
+  background:var(--acento-flojo);padding:.05em .3em;border-radius:3px}
+
+.fuentes{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.fuentes .etiqueta{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;
+  color:var(--tinta-suave);margin-right:.25rem}
+.chip{font-family:var(--mono);font-size:.73rem;border:1px solid var(--linea);
+  border-radius:4px;padding:.12rem .4rem;color:var(--tinta-suave);white-space:nowrap}
+.chip.pdf{border-style:dashed}
+
+/* ---- comando ---- */
+.comando{display:flex;gap:.5rem;align-items:center;background:var(--papel);
+  border:1px solid var(--linea);border-radius:6px;padding:.35rem .35rem .35rem .65rem}
+.comando code{font-family:var(--mono);font-size:.82rem;flex:1 1 auto;
+  overflow-x:auto;white-space:nowrap;padding:.15rem 0}
+button{font-family:var(--cuerpo);font-size:.8rem;font-weight:600;cursor:pointer;
+  border:1px solid var(--linea);background:var(--tarjeta);color:var(--tinta);
+  border-radius:5px;padding:.3rem .6rem}
+button:hover{border-color:var(--acento);color:var(--acento)}
+button:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+
+/* ---- ejercicios ---- */
+.ejercicios{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.ejercicios .etiqueta{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;
+  color:var(--tinta-suave);margin-right:.25rem;flex:0 0 auto}
+.casilla{position:relative}
+.casilla input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.casilla span{display:grid;place-items:center;min-width:2rem;height:2rem;
+  font-family:var(--mono);font-size:.82rem;font-weight:700;border-radius:5px;
+  border:1px solid var(--linea);color:var(--tinta-suave);
+  background:var(--papel);transition:all .12s ease;padding:0 .3rem}
+.casilla input:checked + span{background:var(--listo);border-color:var(--listo);
+  color:var(--papel)}
+.casilla input:focus-visible + span{outline:2px solid var(--acento);outline-offset:2px}
+.casilla.ancha span{min-width:auto;font-family:var(--mono);font-size:.73rem;
+  font-weight:400;padding:0 .55rem}
+
+.aviso{font-size:.88rem;color:var(--espera);margin:0;display:flex;gap:.45rem}
+.aviso::before{content:"·";font-weight:700}
+
+/* ---- tablas de referencia ---- */
+details{margin-top:1.75rem;background:var(--tarjeta);border:1px solid var(--linea);
+  border-radius:10px;padding:0}
+summary{cursor:pointer;padding:1rem 1.35rem;font-weight:600;font-size:.95rem;
+  list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"mostrar";font-family:var(--mono);font-size:.75rem;
+  color:var(--tinta-suave);font-weight:400}
+details[open] summary::after{content:"ocultar"}
+summary:focus-visible{outline:2px solid var(--acento);outline-offset:-2px}
+.ref{padding:0 1.35rem 1.35rem;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:30rem}
+th,td{text-align:left;padding:.4rem .7rem .4rem 0;border-bottom:1px solid var(--linea);
+  vertical-align:top}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;
+  color:var(--tinta-suave);font-weight:600}
+td:first-child{font-family:var(--mono);font-weight:700;white-space:nowrap}
+td:last-child{font-family:var(--mono);font-size:.78rem;color:var(--tinta-suave)}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+footer{margin-top:2.5rem;padding-top:1.25rem;border-top:1px solid var(--linea);
+  color:var(--tinta-suave);font-size:.88rem;display:flex;flex-wrap:wrap;gap:1rem;
+  justify-content:space-between;align-items:center}
+footer p{margin:0;max-width:60ch}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:40rem){
+  header{align-items:flex-start}
+  .marcador{text-align:left;min-width:0}
+  .barra{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="envoltura">
+
+<header>
+  <div>
+    <h1>Ruta de <em>SQL</em></h1>
+    <p class="subtitulo">Siete bloques sobre el curso de DataWithBaraa, con un
+    laboratorio que se califica solo contra SQL&nbsp;Server en Docker.</p>
+  </div>
+  <div class="marcador">
+    <span class="cifra" id="cifra">0</span>
+    <span class="de">de <span id="total">0</span> ejercicios</span>
+    <div class="barra"><span id="relleno"></span></div>
+  </div>
+</header>
+
+<div class="regla">
+  <p><strong>Un bloque no se cierra por haber leído el script.</strong> Se cierra
+  cuando su laboratorio da <code>10 de 10</code> sin mirar la solución. Marca aquí
+  cada ejercicio que el calificador te dé <code>BIEN</code>.</p>
+</div>
+
+<div class="bloques" id="bloques"></div>
+
+<details>
+  <summary>Las cinco tablas de SalesDB, para no tener que consultarlas</summary>
+  <div class="ref">
+    <table>
+      <thead><tr><th>Tabla</th><th>Filas</th><th>Columnas</th></tr></thead>
+      <tbody>
+        <tr><td>Sales.Customers</td><td class="n">5</td><td>CustomerID, FirstName, LastName, Country, Score</td></tr>
+        <tr><td>Sales.Employees</td><td class="n">5</td><td>EmployeeID, FirstName, LastName, Department, BirthDate, Gender, Salary, ManagerID</td></tr>
+        <tr><td>Sales.Products</td><td class="n">5</td><td>ProductID, Product, Category, Price</td></tr>
+        <tr><td>Sales.Orders</td><td class="n">10</td><td>OrderID, ProductID, CustomerID, SalesPersonID, OrderDate, ShipDate, OrderStatus, ShipAddress, BillAddress, Quantity, Sales, CreationTime</td></tr>
+        <tr><td>Sales.OrdersArchive</td><td class="n">10</td><td>las mismas de Orders, con filas repetidas a propósito</td></tr>
+      </tbody>
+    </table>
+    <p class="que" style="margin-top:1rem">Las uniones: <code>Orders.CustomerID</code>
+    &rarr; <code>Customers.CustomerID</code>, <code>Orders.ProductID</code> &rarr;
+    <code>Products.ProductID</code>, <code>Orders.SalesPersonID</code> &rarr;
+    <code>Employees.EmployeeID</code>, y <code>Employees.ManagerID</code> &rarr;
+    <code>Employees.EmployeeID</code>, que es la misma tabla consigo misma.</p>
+  </div>
+</details>
+
+<footer>
+  <p>Lo que marques se guarda en este navegador, en este equipo. No viaja a
+  ninguna parte.</p>
+  <button type="button" id="borrar">Borrar lo marcado</button>
+</footer>
+
+</div>
+
+<script>
+var BLOQUES = [
+  {
+    n:"00", titulo:"Diagnóstico", sello:"ahora",
+    que:"Ocho preguntas de menos a más, para saber qué capítulos te puedes saltar. No es un examen.",
+    scripts:[], pdfs:[],
+    reto:"01-diagnostico", ejercicios:8,
+    aviso:"La 1 y la 2 están escritas pero no corren: les falta el SELECT."
+  },
+  {
+    n:"01", titulo:"El esqueleto", sello:"ahora",
+    que:"Las seis cláusulas y el orden en que el motor las ejecuta: <code>FROM &rarr; WHERE &rarr; GROUP BY &rarr; HAVING &rarr; SELECT &rarr; ORDER BY</code>. Ese orden explica por qué un alias sirve en el ORDER BY y no en el WHERE, y por qué el HAVING existe.",
+    scripts:["01_Query_Data_SELECT.sql","04_Filtering_Data.sql"],
+    pdfs:["02_Query_Data_SELECT.pdf","05_Filtering_Data.pdf"],
+    reto:"02-esqueleto", ejercicios:10
+  },
+  {
+    n:"02", titulo:"Juntar tablas", sello:"luego",
+    que:"Un <code>JOIN</code> no es una cláusula nueva: es la línea del <code>FROM</code> con dos tablas. Lo único que hay que entender de verdad es cuántas filas salen. Y los operadores de conjuntos, que apilan filas en vez de pegar columnas.",
+    scripts:["05_JOINs.sql","06_SETs.sql"],
+    pdfs:["06_JOINS_and_SET.pdf"],
+    reto:"03-joins", ejercicios:10,
+    aviso:"El script 05 corre sobre MyDatabase, no sobre SalesDB."
+  },
+  {
+    n:"03", titulo:"Arreglar valores", sello:"luego",
+    que:"Pegar textos, cortar, decidir qué hacer con los <code>NULL</code> y clasificar con <code>CASE</code>. Es el 80 % del trabajo real con datos y lo que más se parece al proyecto de SECOP.",
+    scripts:["07_String_Functions.sql","08_Number_Functions.sql","11_NULL_Functions.sql","12_Case_Statements.sql"],
+    pdfs:["07_Row_Level_Functions.pdf"],
+    reto:"04-valores", ejercicios:10
+  },
+  {
+    n:"04", titulo:"Fechas", sello:"luego",
+    que:"<code>DATEDIFF</code>, <code>DATEADD</code>, <code>DATETRUNC</code>, <code>EOMONTH</code> y <code>FORMAT</code> son los que se usan. Los cuatro scripts de formatos son referencia, no estudio: se consultan cuando hacen falta.",
+    scripts:["09_Date_Time_Functions.sql","10a–10d (formatos)"],
+    pdfs:["07_Row_Level_Functions.pdf"],
+    pendiente:true
+  },
+  {
+    n:"05", titulo:"Agregar y ventanas", sello:"luego",
+    que:"El salto de nivel. Una función de ventana agrega <strong>sin colapsar las filas</strong>: ésa es toda la diferencia entre <code>GROUP BY</code> y <code>OVER()</code>. <code>ROW_NUMBER</code> para quedarse con la última fila de cada grupo, y la suma acumulada, aparecen en toda prueba técnica.",
+    scripts:["13_Aggregate_Functions.sql","14_Window_Functions_Basics.sql","15_Window_Aggregations.sql","16_Window_Ranking.sql","17_Window_Value_Functions.sql"],
+    pdfs:["08_Aggregation_Analytical_Functions.pdf"],
+    pendiente:true
+  },
+  {
+    n:"06", titulo:"Armar por partes", sello:"luego",
+    que:"Subconsultas, <code>CTE</code>, vistas y tablas temporales: cuatro formas de guardar un resultado intermedio. Aquí caen también <code>CREATE</code>, <code>INSERT</code>, <code>UPDATE</code> y <code>DELETE</code>, que no hacen falta para consultar.",
+    scripts:["18_Subqueries.sql","19_Common_Table_Expressions_CTE.sql","20_Views.sql","21_Temporary_Tables.sql","02_Data_Definition_DDL.sql","03_Data_Manipulation_DML.sql"],
+    pdfs:["09_Advanced_SQL_Techniques.pdf"],
+    pendiente:true
+  },
+  {
+    n:"07", titulo:"La entrevista", sello:"luego",
+    que:"Procedimientos, triggers, índices, particiones y los 30 tips de rendimiento. Esto <strong>no es para dominarlo</strong>: es para contestar «sé que existe, sé para qué sirve y he visto un plan de ejecución». Clustered contra non-clustered, y para qué se mira el plan: con eso alcanza.",
+    scripts:["22_Stored_Procedures.sql","23_Triggers.sql","24_Indexes.sql","25_Partitions.sql","26_Performance_Optimization.sql"],
+    pdfs:["10_Performance_Optimization.pdf","10_SQL_30_Performance_Tips.pdf"],
+    pendiente:true
+  }
+];
+
+var LLAVE = "ruta-sql-v1";
+var estado = {};
+try { estado = JSON.parse(localStorage.getItem(LLAVE) || "{}") || {}; }
+catch (e) { estado = {}; }
+
+function guardar(){
+  try { localStorage.setItem(LLAVE, JSON.stringify(estado)); } catch (e) {}
+}
+
+function chip(texto, clase){
+  return '<span class="chip' + (clase ? " " + clase : "") + '">' + texto + '</span>';
+}
+
+function pintar(){
+  var html = "", total = 0;
+  for (var i = 0; i < BLOQUES.length; i++){
+    var b = BLOQUES[i], partes = [];
+    var marcas = [];
+
+    partes.push('<div class="fila-titulo"><span class="numero">' + b.n + '</span>' +
+      '<h2>' + b.titulo + '</h2><span class="sello ' + b.sello +
+      '" data-sello="' + b.n + '">' +
+      (b.sello === "ahora" ? "en curso" : "después") + '</span></div>');
+    partes.push('<p class="que">' + b.que + '</p>');
+
+    if (b.scripts.length || b.pdfs.length){
+      var f = '<div class="fuentes"><span class="etiqueta">del curso</span>';
+      for (var s = 0; s < b.scripts.length; s++) f += chip(b.scripts[s]);
+      for (var d = 0; d < b.pdfs.length; d++) f += chip(b.pdfs[d], "pdf");
+      partes.push(f + '</div>');
+    }
+
+    if (b.pendiente){
+      partes.push('<p class="aviso">El laboratorio de este bloque se escribe ' +
+        'cuando llegues: uno hecho hoy apuntaría a los errores equivocados. ' +
+        'Marca aquí los scripts que ya leíste.</p>');
+      var e = '<div class="ejercicios"><span class="etiqueta">leídos</span>';
+      for (var k = 0; k < b.scripts.length; k++){
+        var idl = b.n + "-s" + k;
+        var nombre = b.scripts[k].replace(/^[0-9a-d]+_/, "").replace(/\.sql$/, "").replace(/_/g, " ");
+        e += casilla(idl, nombre, true);
+        marcas.push(idl); total++;
+      }
+      partes.push(e + '</div>');
+    } else {
+      partes.push('<div class="comando"><code>python calificar.py ' + b.reto +
+        '</code><button type="button" class="copiar" data-cmd="python calificar.py ' +
+        b.reto + '">Copiar</button></div>');
+      if (b.aviso) partes.push('<p class="aviso">' + b.aviso + '</p>');
+      var ej = '<div class="ejercicios"><span class="etiqueta">bien</span>';
+      for (var q = 1; q <= b.ejercicios; q++){
+        var idq = b.n + "-q" + q;
+        ej += casilla(idq, String(q), false);
+        marcas.push(idq); total++;
+      }
+      partes.push(ej + '</div>');
+    }
+
+    var todas = marcas.length > 0 && marcas.every(function(m){ return estado[m]; });
+    html += '<section class="bloque' + (todas ? " terminado" : "") + '" data-bloque="' +
+      b.n + '">' + partes.join("") + '</section>';
+  }
+  document.getElementById("bloques").innerHTML = html;
+  document.getElementById("total").textContent = total;
+  refrescar();
+}
+
+function casilla(id, texto, ancha){
+  return '<label class="casilla' + (ancha ? " ancha" : "") + '">' +
+    '<input type="checkbox" data-id="' + id + '"' + (estado[id] ? " checked" : "") +
+    ' aria-label="' + texto + '"><span>' + texto + '</span></label>';
+}
+
+function refrescar(){
+  var hechos = 0, total = 0;
+  var cajas = document.querySelectorAll('input[type="checkbox"]');
+  for (var i = 0; i < cajas.length; i++){
+    total++;
+    if (cajas[i].checked) hechos++;
+  }
+  document.getElementById("cifra").textContent = hechos;
+  document.getElementById("relleno").style.width =
+    (total ? Math.round(hechos / total * 100) : 0) + "%";
+
+  // El bloque "en curso" es el primero que no esté cerrado: el que sigue.
+  var secciones = document.querySelectorAll(".bloque");
+  var yaHayEnCurso = false;
+  for (var s = 0; s < secciones.length; s++){
+    var c = secciones[s].querySelectorAll('input[type="checkbox"]');
+    var todas = c.length > 0;
+    for (var j = 0; j < c.length; j++){
+      if (!c[j].checked) todas = false;
+    }
+    secciones[s].classList.toggle("terminado", todas);
+    var enCurso = !todas && !yaHayEnCurso;
+    if (enCurso) yaHayEnCurso = true;
+    var sello = secciones[s].querySelector(".sello");
+    if (sello){
+      sello.className = "sello " + (todas ? "hecho" : enCurso ? "ahora" : "luego");
+      sello.textContent = todas ? "cerrado" : enCurso ? "el que sigue" : "después";
+    }
+  }
+}
+
+document.addEventListener("change", function(ev){
+  var t = ev.target;
+  if (t.type !== "checkbox") return;
+  estado[t.getAttribute("data-id")] = t.checked;
+  guardar();
+  refrescar();
+});
+
+document.addEventListener("click", function(ev){
+  var b = ev.target.closest ? ev.target.closest(".copiar") : null;
+  if (!b) return;
+  var texto = b.getAttribute("data-cmd");
+  var antes = b.textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(texto).then(function(){
+      b.textContent = "Copiado";
+      setTimeout(function(){ b.textContent = antes; }, 1400);
+    }).catch(function(){
+      b.textContent = "Cópialo a mano";
+      setTimeout(function(){ b.textContent = antes; }, 2000);
+    });
+  } else {
+    b.textContent = "Cópialo a mano";
+    setTimeout(function(){ b.textContent = antes; }, 2000);
+  }
+});
+
+document.getElementById("borrar").addEventListener("click", function(){
+  estado = {};
+  guardar();
+  pintar();
+});
+
+pintar();
+</script>
+</body>
+</html>
