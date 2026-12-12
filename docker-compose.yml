@@ -1,0 +1,35 @@
+# SQL Server 2022 para el curso sql-ultimate-course, en Windows.
+#
+# Por que en contenedor y no instalado: el motor queda encerrado aqui. Si algo
+# se daña, 'docker compose down -v' lo borra entero y se vuelve a levantar en
+# un minuto, sin dejar servicios ni claves de registro en Windows.
+#
+#   levantar:  docker compose up -d
+#   parar:     docker compose stop        (los datos se quedan)
+#   borrar:    docker compose down -v     (se lleva los datos tambien)
+#
+# El puerto 1433 es el de SQL Server. Si algun dia choca con algo, se cambia
+# el lado izquierdo: "1434:1433".
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sql-curso
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "SqlServer!2026"
+      # Developer es la edicion completa y gratuita para aprender y desarrollar.
+      # No se puede usar en produccion, y aqui no hay produccion.
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      # Los datos del motor viven en un volumen de Docker, no en una carpeta
+      # de Windows: el sistema de archivos de Windows montado dentro de Linux
+      # le rompe los permisos a SQL Server.
+      - sql-curso-datos:/var/opt/mssql
+      # Los .bak del curso, de solo lectura, por si algun dia quieres restaurar
+      # las bases en vez de crearlas con los scripts.
+      - ../sql-ultimate-course/01_datasets/00_sql-server:/respaldos:ro
+volumes:
+  sql-curso-datos:
