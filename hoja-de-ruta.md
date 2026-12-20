@@ -24,8 +24,9 @@ python calificar.py 02-esqueleto -s 4     la solucion de la 4  (ultimo recurso)
 | 0 | Diagnostico | — | — | `01-diagnostico` (8) | **2 de 8** (1 y 2 cerradas el 2026-12-05) |
 | 1 | El esqueleto | `01_Query_Data_SELECT`, `04_Filtering_Data` | `02_Query_Data_SELECT.pdf`, `05_Filtering_Data.pdf` | `02-esqueleto` (10) | **10 de 10, cerrado el 2026-12-05** |
 | 2 | Juntar tablas | `05_JOINs`, `06_SETs` | `06_JOINS_and_SET.pdf` | `03-joins` (10) | **5 de 10** (el 2026-12-08) |
-| — | **Repaso 1+2** | los de los bloques 1 y 2 | — | `03b-examen` (10) | listo, se hace al cerrar el bloque 2 |
-| 3 | Arreglar valores | `07_String`, `08_Number`, `11_NULL`, `12_Case` | `07_Row_Level_Functions.pdf` | `04-valores` (10) | listo para hacer |
+| — | **Repaso 1+2** | los de los bloques 1 y 2 | — | `03b-examen` (10) | **10 de 10, cerrado el 2026-12-11** |
+| 3 | Arreglar valores | `07_String`, `08_Number`, `11_NULL`, `12_Case` | `07_Row_Level_Functions.pdf` | `04-valores` (10) | **10 de 10, cerrado el 2026-12-19** |
+| — | **Repaso 1+2+3** | los de los bloques 1, 2 y 3 | — | `04b-examen` (10) | listo para hacer |
 | 4 | Fechas | `09_Date_Time`, `10a`–`10d` | `07_Row_Level_Functions.pdf` | `05-fechas` | se escribe al llegar |
 | 5 | Agregar y ventanas | `13_Aggregate`, `14`–`17_Window` | `08_Aggregation_Analytical_Functions.pdf` | `06-ventanas` | se escribe al llegar |
 | 6 | Armar por partes | `18_Subqueries`, `19_CTE`, `20_Views`, `21_Temp`, `02_DDL`, `03_DML` | `09_Advanced_SQL_Techniques.pdf` | `07-piezas` | se escribe al llegar |
@@ -90,6 +91,20 @@ Se hace **despues** de cerrar `03-joins` en 10 de 10. Antes no sirve: si el
 join todavia falla, el examen solo repite el mismo error diez veces.
 
 **Laboratorio**: `python calificar.py 03b-examen`
+
+---
+
+## Repaso — examen de los bloques 1, 2 y 3
+
+El segundo examen. El primero (`03b-examen`) mezclo las clausulas con los
+joins; este agrega la tercera capa: lo que se hace con el VALOR una vez
+traido. Un join con un CASE encima, una agregacion condicional, un promedio
+con el CAST en su sitio, un self-join con COALESCE y un UNION.
+
+No trae tema nuevo. Lo que mide es si sabes **en que orden** van las piezas
+cuando estan las tres juntas, que es como se pregunta en una entrevista.
+
+**Laboratorio**: `python calificar.py 04b-examen`
 
 ---
 
